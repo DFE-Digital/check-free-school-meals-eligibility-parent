@@ -26,7 +26,7 @@ public class Parent
 
     [Nino] [MaxLength(13)] public string? NationalInsuranceNumber { get; set; }
 
-    [Nass] [MaxLength(10)] public string? NationalAsylumSeekerServiceNumber { get; set; }
+    [Nass] [MaxLength(11)] public string? NationalAsylumSeekerServiceNumber { get; set; }
 
     [IsNassSelected] public bool? IsNassSelected { get; set; }
 

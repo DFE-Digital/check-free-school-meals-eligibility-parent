@@ -36,9 +36,6 @@ internal static class DataValidation
         if (string.IsNullOrWhiteSpace(value))
             return false;
 
-        const string regexString =
-            @"^[0-9]{2}(0[1-9]|1[0-2])[0-9]{5,6}$";
-
-        return Regex.IsMatch(value, regexString);
+        return Regex.IsMatch(value, @"\A(?:\d{9}|\d{2}/\d{2}/\d{5})\z");
     }
 }
