@@ -199,7 +199,7 @@ public class CheckController : Controller
                 // Save the response back to TempData for the next poll
                 TempData["Response"] = responseJson;
 
-            _logger.LogError(outcome.Status);
+            _logger.LogInformation("Check outcome: {Status}", outcome.Status);
 
             switch (outcome.Status)
             {

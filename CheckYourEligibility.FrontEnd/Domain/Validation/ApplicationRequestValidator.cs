@@ -49,7 +49,7 @@ public class ApplicationRequestValidator : AbstractValidator<ApplicationRequest>
                 .NotEmpty()
                 .WithMessage(ValidationMessages.NI_or_NASS)
                 .Must(DataValidation.BeAValidNass)
-                .WithMessage(ValidationMessages.NI_or_NASS);
+                .WithMessage(ValidationMessages.InvalidNASS);
         });
     }
 }

@@ -122,10 +122,14 @@ describe('Parent with valid details can complete full Eligibility check and appl
 
         cy.get('h1').should('include.text', 'Do you have an asylum support reference number?');
         cy.get('#IsNassSelected').filter('[value="true"]').click();
-        cy.get('#NationalAsylumSeekerServiceNumber').should('be.visible').type('999999999');
+        cy.get('#NationalAsylumSeekerServiceNumber').should('be.visible').type('111');
         cy.contains('Save and continue').click();
 
-        cy.get('.govuk-error-message').should('contain', 'Asylum support reference number must only include numbers');
+        cy.get('#error-summary')
+            .should('contain.text', 'Enter an asylum support reference number in the correct format');
+        cy.get('.govuk-error-message')
+            .should('contain.text', 'Enter an asylum support reference number in the correct format');
+        cy.contains('For example, 123456789 or 12/34/56789').should('be.visible');
         cy.get('#NationalAsylumSeekerServiceNumber').should('be.visible').clear().type('110111111');
         cy.contains('Save and continue').click();
         
