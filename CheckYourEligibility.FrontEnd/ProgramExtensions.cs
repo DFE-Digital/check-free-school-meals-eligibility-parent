@@ -1,5 +1,6 @@
 using CheckYourEligibility.FrontEnd.Gateways;
 using CheckYourEligibility.FrontEnd.Gateways.Interfaces;
+using CheckYourEligibility.FrontEnd.Models;
 
 namespace CheckYourEligibility.FrontEnd;
 
@@ -11,6 +12,8 @@ public static class ProgramExtensions
         
         // Add IHttpContextAccessor for token caching in session
         services.AddHttpContextAccessor();
+
+        services.Configure<ServiceNoticeOptions>(configuration.GetSection(ServiceNoticeOptions.SectionName));
 
         services.AddHttpClient<IParentGateway, ParentGateway>(client =>
         {
