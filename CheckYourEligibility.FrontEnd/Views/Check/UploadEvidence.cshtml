@@ -96,17 +96,6 @@
             }
         }
 
-        <!-- Evidence files -->
-        @if (safeModel.Evidence?.EvidenceList != null)
-        {
-            for (var i = 0; i < safeModel.Evidence.EvidenceList.Count; i++)
-            {
-                <input type="hidden" name="Evidence.EvidenceList[@i].FileName" value="@safeModel.Evidence.EvidenceList[i].FileName" />
-                <input type="hidden" name="Evidence.EvidenceList[@i].FileType" value="@safeModel.Evidence.EvidenceList[i].FileType" />
-                <input type="hidden" name="Evidence.EvidenceList[@i].StorageAccountReference" value="@safeModel.Evidence.EvidenceList[i].StorageAccountReference" />
-            }
-        }
-
         <div class="govuk-form-group">
             <label id="fileUploadDropZone-label" class="govuk-label" for="fileUploadDropZone">
                 Upload a file

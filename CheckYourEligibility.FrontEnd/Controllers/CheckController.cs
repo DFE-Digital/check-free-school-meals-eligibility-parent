@@ -394,6 +394,8 @@ public class CheckController : Controller
     [ActionName("Check_Answers")]
     public async Task<IActionResult> Check_Answers_Post(FsmApplication request, string finishedConfirmation)
     {
+        request.Evidence = GetServerSideEvidence();
+
         if (HttpContext.Session.GetString("CheckResult") == "notEligible")
         {
             ViewData["eligibility"] = HttpContext.Session.GetString("CheckResult");
@@ -405,14 +407,7 @@ public class CheckController : Controller
             }
         }
 
-        if (TempData["FsmApplication"] != null)
-        {
-            var savedApplication = JsonConvert.DeserializeObject<FsmApplication>(TempData["FsmApplication"].ToString());
-            if (savedApplication.Evidence?.EvidenceList?.Count > 0)
-            {
-                request.Evidence = savedApplication.Evidence;
-            }
-        }
+        TempData.Remove("FsmApplication");
 
         var currentStatus = HttpContext.Session.GetString("CheckResult");
         var userId = HttpContext.Session.GetString("UserId");
@@ -671,25 +666,6 @@ public class CheckController : Controller
                 }
             }
 
-            // preserve any evidence files that came from the form submission
-            if (request.Evidence?.EvidenceList != null && request.Evidence.EvidenceList.Any())
-            {
-                var existingFiles = updatedRequest.Evidence.EvidenceList
-                    .Select(f => f.StorageAccountReference)
-                    .ToHashSet();
-
-                foreach (var file in request.Evidence.EvidenceList)
-                {
-                    // Only add files that aren't already in our list
-                    if (!string.IsNullOrEmpty(file.StorageAccountReference) &&
-                        !existingFiles.Contains(file.StorageAccountReference))
-                    {
-                        updatedRequest.Evidence.EvidenceList.Add(file);
-                        existingFiles.Add(file.StorageAccountReference);
-                    }
-                }
-            }
-
             TempData["FsmApplication"] = JsonConvert.SerializeObject(updatedRequest);
 
             if (!ModelState.IsValid || !isValid)
@@ -720,11 +696,27 @@ public class CheckController : Controller
             ParentDateOfBirth = request.ParentDateOfBirth,
             Email = request.Email,
             Children = request.Children,
-            Evidence = request.Evidence
+            Evidence = GetServerSideEvidence()
         };
 
         TempData["FsmApplication"] = JsonConvert.SerializeObject(application);
 
         return RedirectToAction("Check_Answers");
+    }
+
+    // Evidence references are only trusted when they come from server-held state, never from posted form data
+    private Evidences GetServerSideEvidence()
+    {
+        var savedApplicationJson = TempData.Peek("FsmApplication") as string;
+        if (savedApplicationJson != null)
+        {
+            var savedApplication = JsonConvert.DeserializeObject<FsmApplication>(savedApplicationJson);
+            if (savedApplication?.Evidence?.EvidenceList != null)
+            {
+                return savedApplication.Evidence;
+            }
+        }
+
+        return new Evidences { EvidenceList = new List<EvidenceFile>() };
     }
 }

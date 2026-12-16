@@ -1053,6 +1053,8 @@ public class CheckControllerTests
             }
         };
 
+        _sut.TempData["FsmApplication"] = JsonConvert.SerializeObject(_fsmApplication);
+
         NotificationRequest capturedRequest = null;
 
         var sessionStorage = new Dictionary<string, byte[]>
@@ -1077,7 +1079,7 @@ public class CheckControllerTests
         var applicationResponses = new List<ApplicationSaveItemResponse> { _applicationSaveItemResponse };
 
         _submitApplicationUseCaseMock
-            .Setup(x => x.Execute(_fsmApplication, checkResult, userId, email))
+            .Setup(x => x.Execute(It.IsAny<FsmApplication>(), checkResult, userId, email))
             .ReturnsAsync(applicationResponses);
 
         _sendNotificationUseCaseMock
@@ -1098,6 +1100,171 @@ public class CheckControllerTests
         capturedRequest.Data.Personalisation["reference"].Should().Be(reference);
         capturedRequest.Data.Personalisation.Should().ContainKey("parentFirstName");
         capturedRequest.Data.Personalisation["parentFirstName"].Should().Be(_fsmApplication.ParentFirstName);
+    }
+
+    [Test]
+    public async Task CheckAnswers_Post_Should_Ignore_Posted_Evidence_And_Submit_Server_Side_Evidence()
+    {
+        // Arrange
+        var checkResult = CheckEligibilityStatus.notEligible.ToString();
+        var serverEvidence = new EvidenceFile
+            { FileName = "mine.pdf", FileType = "application/pdf", StorageAccountReference = "owned-blob" };
+        var storedApplication = new FsmApplication
+            { Evidence = new Evidences { EvidenceList = new List<EvidenceFile> { serverEvidence } } };
+        _sut.TempData["FsmApplication"] = JsonConvert.SerializeObject(storedApplication);
+
+        var forgedRequest = new FsmApplication
+        {
+            Evidence = new Evidences
+            {
+                EvidenceList = new List<EvidenceFile>
+                    { new() { FileName = "forged.pdf", FileType = "application/pdf", StorageAccountReference = "someone-elses-blob" } }
+            }
+        };
+
+        var sessionStorage = new Dictionary<string, byte[]>
+        {
+            ["UserId"] = Encoding.UTF8.GetBytes("testUserId"),
+            ["Email"] = Encoding.UTF8.GetBytes("test@example.com"),
+            ["CheckResult"] = Encoding.UTF8.GetBytes(checkResult)
+        };
+        _sessionMock.Setup(s => s.TryGetValue(It.IsAny<string>(), out It.Ref<byte[]>.IsAny))
+            .Returns((string key, out byte[] value) =>
+            {
+                var found = sessionStorage.TryGetValue(key, out var storedValue);
+                value = storedValue;
+                return found;
+            });
+
+        FsmApplication submitted = null;
+        _submitApplicationUseCaseMock
+            .Setup(x => x.Execute(It.IsAny<FsmApplication>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
+            .Callback<FsmApplication, string, string, string>((app, _, _, _) => submitted = app)
+            .ReturnsAsync(new List<ApplicationSaveItemResponse>());
+
+        // Act
+        await _sut.Check_Answers_Post(forgedRequest, "finishedConfirmationChecked");
+
+        // Assert
+        submitted.Evidence.EvidenceList.Should().ContainSingle()
+            .Which.StorageAccountReference.Should().Be("owned-blob");
+    }
+
+    [Test]
+    public async Task CheckAnswers_Post_Without_Server_Side_Evidence_Should_Not_Submit_Posted_Evidence()
+    {
+        // Arrange
+        var checkResult = CheckEligibilityStatus.notEligible.ToString();
+        var forgedRequest = new FsmApplication
+        {
+            Evidence = new Evidences
+            {
+                EvidenceList = new List<EvidenceFile>
+                    { new() { FileName = "forged.pdf", FileType = "application/pdf", StorageAccountReference = "someone-elses-blob" } }
+            }
+        };
+
+        var sessionStorage = new Dictionary<string, byte[]>
+        {
+            ["UserId"] = Encoding.UTF8.GetBytes("testUserId"),
+            ["Email"] = Encoding.UTF8.GetBytes("test@example.com"),
+            ["CheckResult"] = Encoding.UTF8.GetBytes(checkResult)
+        };
+        _sessionMock.Setup(s => s.TryGetValue(It.IsAny<string>(), out It.Ref<byte[]>.IsAny))
+            .Returns((string key, out byte[] value) =>
+            {
+                var found = sessionStorage.TryGetValue(key, out var storedValue);
+                value = storedValue;
+                return found;
+            });
+
+        FsmApplication submitted = null;
+        _submitApplicationUseCaseMock
+            .Setup(x => x.Execute(It.IsAny<FsmApplication>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
+            .Callback<FsmApplication, string, string, string>((app, _, _, _) => submitted = app)
+            .ReturnsAsync(new List<ApplicationSaveItemResponse>());
+
+        // Act
+        await _sut.Check_Answers_Post(forgedRequest, "finishedConfirmationChecked");
+
+        // Assert
+        submitted.Evidence.EvidenceList.Should().BeEmpty();
+    }
+
+    [Test]
+    public async Task UploadEvidence_Post_Should_Ignore_Forged_Posted_Evidence_References()
+    {
+        // Arrange
+        var request = new FsmApplication
+        {
+            EvidenceFiles = new List<IFormFile>(),
+            Evidence = new Evidences
+            {
+                EvidenceList = new List<EvidenceFile>
+                    { new() { FileName = "forged.pdf", FileType = "application/pdf", StorageAccountReference = "someone-elses-blob" } }
+            }
+        };
+        var existing = new FsmApplication
+        {
+            Evidence = new Evidences
+            {
+                EvidenceList = new List<EvidenceFile>
+                    { new() { FileName = "mine.pdf", FileType = "application/pdf", StorageAccountReference = "owned-blob" } }
+            }
+        };
+        _sut.TempData["FsmApplication"] = JsonConvert.SerializeObject(existing);
+
+        // Act
+        await _sut.UploadEvidence(request);
+
+        // Assert
+        var saved = JsonConvert.DeserializeObject<FsmApplication>(_sut.TempData["FsmApplication"].ToString());
+        saved.Evidence.EvidenceList.Should().ContainSingle()
+            .Which.StorageAccountReference.Should().Be("owned-blob");
+    }
+
+    [Test]
+    public void RemoveEvidenceItem_Should_Not_Delete_Blob_For_Forged_Posted_Reference()
+    {
+        // Arrange
+        var existing = new FsmApplication
+        {
+            Evidence = new Evidences
+            {
+                EvidenceList = new List<EvidenceFile>
+                    { new() { FileName = "mine.pdf", FileType = "application/pdf", StorageAccountReference = "owned-blob" } }
+            }
+        };
+        _sut.TempData["FsmApplication"] = JsonConvert.SerializeObject(existing);
+
+        // Act
+        _sut.RemoveEvidenceItem("forged.pdf", "UploadEvidence");
+
+        // Assert
+        _deleteEvidenceFileUseCaseMock.Verify(
+            x => x.Execute(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+    }
+
+    [Test]
+    public void ContinueWithoutMoreFiles_Should_Ignore_Posted_Evidence()
+    {
+        // Arrange
+        var request = new FsmApplication
+        {
+            Evidence = new Evidences
+            {
+                EvidenceList = new List<EvidenceFile>
+                    { new() { FileName = "forged.pdf", FileType = "application/pdf", StorageAccountReference = "someone-elses-blob" } }
+            }
+        };
+        _sut.TempData["FsmApplication"] = JsonConvert.SerializeObject(new FsmApplication());
+
+        // Act
+        _sut.ContinueWithoutMoreFiles(request);
+
+        // Assert
+        var saved = JsonConvert.DeserializeObject<FsmApplication>(_sut.TempData["FsmApplication"].ToString());
+        saved.Evidence.EvidenceList.Should().BeEmpty();
     }
 
     [Test]
