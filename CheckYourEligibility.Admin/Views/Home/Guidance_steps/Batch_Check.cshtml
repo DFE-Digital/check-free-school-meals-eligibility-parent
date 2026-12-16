@@ -53,12 +53,9 @@
     <h2 class="govuk-heading-m">Results of batch checks</h2>
     <p><b>Eligible targeted:</b> The children of this parent or guardian are eligible for free school meals and additional support.</p>
     <p><b>Eligible expanded:</b> The children of this parent or guardian are eligible for free school meals only.</p>
-    <p>
-        <b>Not eligible:</b> The children may not be eligible. Provide supporting evidence for your local
-        authority to review.
-    </p>
-    <p><b>Information does not match records:</b> The parent or guardian's information does not match departmental records.​</p>
-    <p><b>Technical error:</b> There was an issue accessing the data for this parent or guardian.</p>
+    <p><b>Not eligible at time of check:</b> The children of this parent or guardian are not eligible for free school meals at the time of the check. If the parent or guardian thinks they are eligible, ask them to provide supporting evidence. @Html.ActionLink("View the list of acceptable evidence", "EvidenceGuidance", "Home", null, new { @class = "govuk-link" }).</p>
+    <p><b>Information does not match records:</b> We were unable to match the parent or guardian details with other government department records. Check that you entered the parent or guardian last name in full and that all other details are correct.​</p>
+    <p><b>System error:</b> here was a problem with the service. When there is a system error, there will be additional Error code and Correlation ID columns in the CSV file. You can copy and paste codes and IDS to report errors to our support team using the <a target="_blank" href="https://customerhelpportal.education.gov.uk/">Customer Help Portal</a></p>
     <hr class="govuk-section-break govuk-section-break--l govuk-section-break--visible">
 
     <h3 class="govuk-heading-m" id="further-assistance">Help and support</h3>
