@@ -240,12 +240,6 @@
             <input type="hidden" asp-for="Children.ChildList[i].School.LA" />
         }
 
-        <!-- Evidence items -->
-        @for (var i = 0; i < Model.Evidence?.EvidenceList.Count; i++)
-        {
-            <input type="hidden" asp-for="Evidence.EvidenceList[i].FileName" />
-        }
-
         <button type="submit" class="govuk-button govuk-!-margin-top-5" data-module="govuk-button">
             Confirm details and send application
         </button>
