@@ -155,7 +155,8 @@ public class CheckController : Controller
         {
             case "Success":
                 TempData["Response"] = JsonConvert.SerializeObject(response);
-                return RedirectToAction("Loader");
+				TempData["ParentDetails"] = JsonConvert.SerializeObject(request);
+				return RedirectToAction("Loader");
 
             case "Nass":
                 TempData["ParentDetails"] = JsonConvert.SerializeObject(request);
