@@ -1,5 +1,15 @@
+@using Newtonsoft.Json
 @{
     ViewData["Title"] = "Check failed";
+
+    var request = TempData["ParentDetails"] as string;
+    var parent = JsonConvert.DeserializeObject<Parent>(request);
+    if (int.TryParse(parent.Year, out var year) &&
+        int.TryParse(parent.Month, out var month) &&
+        int.TryParse(parent.Day, out var day))
+    {
+        parent.DateOfBirth = new DateOnly(year, month, day).ToString("d MMMM yyyy");
+    }
 }
 
 <div class="govuk-grid-column-full">
@@ -11,18 +21,65 @@
                  data-module="govuk-notification-banner">
                 <div class="govuk-notification-banner__header">
                     <h2 class="govuk-notification-banner__title"
-                        id="govuk-notification-banner-title">@ViewData["Title"]</h2>
+                        id="govuk-notification-banner-title">
+                        @ViewData["Title"]
+                    </h2>
                 </div>
                 <div class="govuk-notification-banner__content">
-                    <p class="govuk-notification-banner__heading">The personal information you entered does not match
-                        departmental records.</p>
+                    <p class="govuk-notification-banner__heading">The details you entered do not match records</p>
+                    <p>We were unable to match your details with other government department records.</p>
                 </div>
             </div>
 
-            <h1 class="govuk-heading-l">Check your details and try again</h1>
-            <p class="govuk-body"><a href="~/Check/Enter_Details">Try again</a>, ensuring you've entered your details
-                accurately.</p>
-            <p class="govuk-body">If the check keeps failing, contact your school administrator.</p>
+            <h2 class="govuk-heading-m">Details checked</h2>
+            <dl class="govuk-summary-list">
+                <div class="govuk-summary-list__row">
+                    <dt class="govuk-summary-list__key">
+                        Last name
+                    </dt>
+                    <dd class="govuk-summary-list__value">
+                        @parent.LastName
+                    </dd>
+                </div>
+                <div class="govuk-summary-list__row">
+                    <dt class="govuk-summary-list__key">
+                        Date of birth
+                    </dt>
+                    <dd class="govuk-summary-list__value">
+                        @parent.DateOfBirth
+                    </dd>
+                </div>
+                <div class="govuk-summary-list__row">
+                    @if (parent.IsNinoSelected == true)
+                    {
+                        <dt class="govuk-summary-list__key">
+                            National Insurance number
+                        </dt>
+                    }
+                    else
+                    {
+                        <dt class="govuk-summary-list__key">
+                            Asylum support reference number
+                        </dt>
+                    }
+
+                    <dd class="govuk-summary-list__value">
+                        @if (parent.IsNinoSelected == true)
+                        {
+                            @parent.NationalInsuranceNumber
+                        }
+                        else if (parent.IsNassSelected == true)
+                        {
+                            @parent.NationalAsylumSeekerServiceNumber
+                        }
+                        
+                    </dd>
+                </div>
+            </dl>
+
+            <h2 class="govuk-heading-m">What to do next</h2>
+            <p><a href="~/Check/Enter_Details">Try again</a>, ensuring you've entered your details accurately.</p>
+            <p>If the check keeps failing, contact your school administrator.</p>
         </div>
     </div>
 </div>
