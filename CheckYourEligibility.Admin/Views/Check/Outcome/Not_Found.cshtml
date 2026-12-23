@@ -1,5 +1,16 @@
+@using CheckYourEligibility.Admin.Domain.Constants
+@using Newtonsoft.Json
 @{
     ViewData["Title"] = "Check failed";
+
+    var request = TempData["ParentGuardianRequest"] as string;
+    var parent = JsonConvert.DeserializeObject<ParentGuardian>(request);
+    if (int.TryParse(parent.Year, out var year) &&
+        int.TryParse(parent.Month, out var month) &&
+        int.TryParse(parent.Day, out var day))
+    {
+        parent.DateOfBirth = new DateOnly(year, month, day).ToString("d MMMM yyyy");
+    }
 }
 
 <div class="govuk-grid-column-full">
@@ -11,17 +22,69 @@
                  data-module="govuk-notification-banner">
                 <div class="govuk-notification-banner__header">
                     <h2 class="govuk-notification-banner__title"
-                        id="govuk-notification-banner-title">@ViewData["Title"]</h2>
+                        id="govuk-notification-banner-title">
+                        @ViewData["Title"]
+                    </h2>
                 </div>
                 <div class="govuk-notification-banner__content">
-                    <p class="govuk-notification-banner__heading">The personal information you entered does not match
-                        departmental records.</p>
+                    <p class="govuk-notification-banner__heading">The parent or guardian details you entered do not match records.</p>
+                    <p>We were unable to match these details with other government department records.</p>
                 </div>
             </div>
 
-            <h1 class="govuk-heading-l">Check the details and try again</h1>
-            <p>@Html.ActionLink("Try again", "Enter_Details", "Check")</p>
-            <p>@Html.ActionLink("Return to dashboard", "Index", "Home")</p>
+            <h2 class="govuk-heading-m">Parent or Guardian details checked</h2>
+            <dl class="govuk-summary-list">
+                <div class="govuk-summary-list__row">
+                    <dt class="govuk-summary-list__key">
+                        Last name
+                    </dt>
+                    <dd class="govuk-summary-list__value">
+                        @parent.LastName
+                    </dd>
+                </div>
+                <div class="govuk-summary-list__row">
+                    <dt class="govuk-summary-list__key">
+                        Date of birth
+                    </dt>
+                    <dd class="govuk-summary-list__value">
+                        @parent.DateOfBirth
+                    </dd>
+                </div>
+                <div class="govuk-summary-list__row">
+                    @if (parent.IdentifierType == IdentifierTypeConstants.Nino)
+                    {
+                        <dt class="govuk-summary-list__key">
+                            National Insurance number
+                        </dt>
+                    }
+                    else
+                    {
+                        <dt class="govuk-summary-list__key">
+                            Asylum support reference number
+                        </dt>
+                    }
+
+                    <dd class="govuk-summary-list__value">
+                        @if (parent.IdentifierType == IdentifierTypeConstants.Nino)
+                        {
+                            @parent.NationalInsuranceNumber
+                        }
+                        else if (parent.IdentifierType == IdentifierTypeConstants.Nass)
+                        {
+                            @parent.NationalAsylumSeekerServiceNumber
+                        }
+                        
+                    </dd>
+                </div>
+            </dl>
+
+            <h2 class="govuk-heading-m">What to do next</h2>
+            <p>Check that you entered the parent or guardian last name in full and that all other details are correct.</p>
+            
+            <div class="no-print">
+                <p>If this keeps happening, <a href="#" id="print-link" class="govuk-link">print this page</a> for the parent or guardian to check their details.</p>
+                @Html.ActionLink("Try again", "Enter_Details", "Check", null, new { @class = "govuk-button govuk-!-margin-top-5", data_module = "govuk-button" })
+            </div>
         </div>
     </div>
 </div>
