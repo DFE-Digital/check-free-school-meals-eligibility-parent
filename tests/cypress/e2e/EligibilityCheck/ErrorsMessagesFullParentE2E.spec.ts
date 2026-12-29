@@ -19,6 +19,7 @@ describe('After errors have been input initially a Parent with valid details can
 
         cy.url().should('include', '/Check/Loader');
         cy.get('h1',{timeout: 60000}).should('include.text', 'Apply for free school meals for your children');
+        cy.get('.govuk-notification-banner__title').should('include.text', 'Children eligible');
 
         const authorizationHeader: string= Cypress.env('AUTHORIZATION_HEADER');
         cy.intercept('GET', `${GOV_UK_ONE_LOGIN_SITE}/**`, (req) => {

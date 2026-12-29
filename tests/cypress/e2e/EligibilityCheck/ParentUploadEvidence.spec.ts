@@ -34,6 +34,7 @@ describe('Parent with not eligible result can add evidence and submit applicatio
 
         cy.url().should('include', 'Check/Loader');
         cy.get('p.govuk-notification-banner__heading', { timeout: 80000 }).should('include.text', 'Your children may not be eligible for free school meals.');
+        cy.get('.govuk-notification-banner__title').should('include.text', 'May not be eligible');
         cy.contains('a.govuk-button', 'Apply with evidence now').click();
 
         cy.wait(500);
@@ -148,6 +149,8 @@ describe('Parent with not eligible result can add evidence and submit applicatio
 
         cy.url().should('include', 'Check/Loader');
         cy.get('p.govuk-notification-banner__heading', { timeout: 80000 }).should('include.text', 'Your children may not be eligible for free school meals.');
+        cy.get('.govuk-notification-banner__title').should('include.text', 'May not be eligible');
+        
         cy.contains('a.govuk-button', 'Apply with evidence now').click();
 
         cy.wait(500);

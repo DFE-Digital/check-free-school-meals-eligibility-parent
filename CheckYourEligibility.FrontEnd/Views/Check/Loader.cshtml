@@ -2,6 +2,11 @@
     ViewData["Title"] = "Checking your entitlement";
     ViewData["Layout"] = "full";
 }
+@section Head {
+    <noscript>
+        <meta http-equiv="refresh" content="5;url=@Url.Action("Loader", "Check")" />
+    </noscript>
+}
 
 <div class="govuk-grid-column-full">
     <a class="govuk-back-link-nolink"></a>
@@ -27,9 +32,5 @@
         </div>
     </div>
 </div>
-
-<noscript>
-    <meta http-equiv="refresh" content="5;url=@Url.Action("Loader", "Check")"/>
-</noscript>
 
 <script src="~/js/eligibility-loader.js" asp-append-version="true"></script>
