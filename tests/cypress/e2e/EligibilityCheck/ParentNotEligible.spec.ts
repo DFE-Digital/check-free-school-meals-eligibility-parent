@@ -13,8 +13,8 @@ describe('Parents journey when not eligible', () => {
         cy.contains('Save and continue').click();
 
         cy.url().should('include', '/Check/Loader');
-        cy.wait(2000);
-        cy.get('.govuk-notification-banner__heading').should('include.text', 'Your children may not be eligible for free school meals');
+        cy.get('.govuk-notification-banner__heading', { timeout: 60000 }).should('include.text', 'Your children may not be eligible for free school meals');
+        cy.get('.govuk-notification-banner__title').should('include.text', 'May not be eligible');
     });
 
     it('Will return the correct response if we cannot find the user', () => {
@@ -29,9 +29,10 @@ describe('Parents journey when not eligible', () => {
         cy.get('#NationalInsuranceNumber').type('PN668767B');
         cy.contains('Save and continue').click();
 
-        cy.wait(2000);
         cy.url().should('include', '/Check/Loader');
-        cy.get('.govuk-notification-banner__heading').should('include.text', 'Your children may not be eligible for free school meals');
+        cy.get('.govuk-notification-banner__heading', { timeout: 60000 }).should('include.text', 'Your children may not be eligible for free school meals');
+        cy.get('.govuk-notification-banner__title').should('include.text', 'May not be eligible');
+
     });
 
     it('Will return the correct error response if the user inputs a NI number in the incorrect format', () => {
@@ -83,6 +84,9 @@ describe('Parents journey when not eligible', () => {
 
         cy.get('#NationalInsuranceNumber').clear().type('NN668767B');
         cy.contains('Save and continue').click();
-        cy.url().should('include','/Check/Loader');
+
+        cy.url().should('include', '/Check/Loader');
+        cy.get('.govuk-notification-banner__title').should('include.text', 'Check failed');
+
     })
 });
